@@ -1,0 +1,8 @@
+# Build artifacts
+QuotaFloat.app/
+*.zip
+AppIcon.iconset/
+icon_1024.png
+
+# macOS
+.DS_Store
