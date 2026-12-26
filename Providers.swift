@@ -61,13 +61,19 @@ enum CodexQuotaProvider {
 
         files.sort { $0.mtime > $1.mtime }
 
-        // Scan up to the 40 most recently modified rollout files
+        // Scan recent rollout files and pick the strictly newest rate_limits event timestamp
+        // (an older session file can be touched/reopened with a newer mtime but stale events).
+        var best: ProviderQuota?
         for item in files.prefix(40) {
             if let quota = parseRolloutFile(item.url, fallbackDate: item.mtime) {
-                return quota
+                let candidateDate = quota.updatedAt ?? .distantPast
+                let bestDate = best?.updatedAt ?? .distantPast
+                if best == nil || candidateDate > bestDate {
+                    best = quota
+                }
             }
         }
-        return nil
+        return best
     }
 
     private static func parseRolloutFile(_ url: URL, fallbackDate: Date) -> ProviderQuota? {
